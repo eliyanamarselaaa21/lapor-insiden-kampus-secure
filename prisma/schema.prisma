@@ -21,6 +21,7 @@ datasource db {
 // Peran Pengguna (Role-Based Access Control / RBAC)
 enum Role {
   ADMIN // Tim Keamanan / Petugas Investigasi Kampus
+  REVIEWER // Peninjau / Dosen Evaluator (Akses Read-Only)
   USER  // Mahasiswa atau Staf Kampus (Pelapor)
 }
 

@@ -80,6 +80,18 @@ export async function requireAdmin(): Promise<SessionPayload> {
 }
 
 /**
+ * Penjaga Akses Server: Mengizinkan peran ADMIN maupun REVIEWER (Read-Only)
+ * untuk membaca halaman konsol investigasi dan audit trail.
+ */
+export async function requireAdminOrReviewer(): Promise<SessionPayload> {
+  const session = await requireAuth();
+  if (session.role !== "ADMIN" && session.role !== "REVIEWER") {
+    throw new Error("Akses ditolak: Anda tidak memiliki izin melihat konsol pengawasan.");
+  }
+  return session;
+}
+
+/**
  * Mengambil alamat IP pengirim request dari header HTTP standar.
  * Berguna untuk pencatatan ActivityLog dan deteksi anomali keamanan.
  */

@@ -47,29 +47,21 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  // -----------------------------------------------------------------
-  // KASUS B: Pengguna SUDAH login tetapi mengakses halaman /login atau /register
-  // -----------------------------------------------------------------
+// KASUS B: Pengguna SUDAH login tetapi mengakses halaman /login atau /register
   if (isAuthenticated && isAuthRoute) {
-    if (userRole === "ADMIN") {
+    if (userRole === "ADMIN" || userRole === "REVIEWER") {
       return NextResponse.redirect(new URL("/admin", request.url));
     }
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
-  // -----------------------------------------------------------------
   // KASUS C: Pelanggaran Akses RBAC (User Mahasiswa mencoba masuk ke /admin)
-  // -----------------------------------------------------------------
-  if (isAdminRoute && userRole !== "ADMIN") {
-    // Tolak akses mahasiswa ke portal admin keamanan kampus
+  if (isAdminRoute && userRole !== "ADMIN" && userRole !== "REVIEWER") {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
-  // -----------------------------------------------------------------
-  // KASUS D: Petugas Admin mengakses dashboard mahasiswa (/dashboard)
-  // -----------------------------------------------------------------
-  if (isUserRoute && userRole === "ADMIN") {
-    // Alihkan petugas ke konsol investigasi admin
+  // KASUS D: Petugas Admin atau Reviewer mengakses dashboard mahasiswa (/dashboard atau /lapor)
+  if (isUserRoute && (userRole === "ADMIN" || userRole === "REVIEWER")) {
     return NextResponse.redirect(new URL("/admin", request.url));
   }
 

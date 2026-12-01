@@ -31,7 +31,7 @@ export interface SessionPayload extends JWTPayload {
   userId: string;
   nama: string;
   email: string;
-  role: "ADMIN" | "USER";
+  role: "ADMIN" | "REVIEWER" | "USER";
 }
 
 /**

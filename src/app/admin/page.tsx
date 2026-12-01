@@ -1,4 +1,4 @@
-import { requireAdmin, getCurrentUser } from "@/lib/session";
+import { requireAdminOrReviewer, getCurrentUser } from "@/lib/session";
 import { logoutAction } from "@/actions/auth";
 import { prisma } from "@/lib/prisma";
 import { AdminReportList } from "@/components/AdminReportList";
@@ -15,7 +15,8 @@ import {
 } from "lucide-react";
 
 export default async function AdminDashboardPage() {
-  const session = await requireAdmin();
+  const session = await requireAdminOrReviewer();
+  const isReadOnly = session.role === "REVIEWER";
   const user = await getCurrentUser();
 
   // Ambil semua laporan beserta identitas pelapor
@@ -93,18 +94,22 @@ export default async function AdminDashboardPage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         {/* Welcome & Export Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900/80 p-6 sm:p-8 rounded-2xl border border-slate-800 shadow-sm">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold mb-2">
-              <Lock className="w-3.5 h-3.5" />
-              Konsol Petugas Keamanan Kampus (RBAC: ADMIN)
-            </div>
-            <h1 className="text-2xl font-bold text-white">
-              Pusat Komando & Investigasi Insiden
-            </h1>
-            <p className="text-sm text-slate-400 mt-1">
-              Menangani laporan masuk dari seluruh civitas akademika, memperbarui status penyelidikan, dan audit log.
-            </p>
-          </div>
+         <div>
+         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold mb-2">
+           <Lock className="w-3.5 h-3.5" />
+           {isReadOnly
+             ? "Mode Peninjau / Dosen Evaluator (RBAC: REVIEWER — Read-Only)"
+             : "Konsol Petugas Keamanan Kampus (RBAC: ADMIN)"}
+         </div>
+         <h1 className="text-2xl font-bold text-white">
+           Pusat Komando & Investigasi Insiden
+         </h1>
+         <p className="text-sm text-slate-400 mt-1">
+           {isReadOnly
+             ? "Anda masuk sebagai Reviewer. Seluruh data laporan dan audit log dapat ditinjau, namun aksi perubahan/penghapusan dinonaktifkan."
+             : "Menangani laporan masuk dari seluruh civitas akademika, memperbarui status penyelidikan, dan audit log."}
+         </p>
+       </div>
 
           <div className="flex items-center gap-3">
             <a

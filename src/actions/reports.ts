@@ -318,7 +318,13 @@ export async function updateStatusAdminAction(
     };
   }
 
-  const session = await requireAdmin(); // Wajib ADMIN
+ const session = await requireAuth();
+    if (session.role !== "ADMIN") {
+      return {
+        success: false,
+        message: "Akses ditolak: Akun Reviewer bersifat Read-Only dan tidak dapat mengubah status laporan.",
+      };
+    }
   const clientIp = getClientIp();
 
   const rawData = {
@@ -391,7 +397,13 @@ export async function deleteReportAdminAction(reportId: string): Promise<ReportA
     };
   }
 
-  const session = await requireAdmin(); // Wajib ADMIN
+  const session = await requireAuth();
+    if (session.role !== "ADMIN") {
+      return {
+        success: false,
+        message: "Akses ditolak: Akun Reviewer bersifat Read-Only dan tidak dapat menghapus laporan.",
+      };
+    }
   const clientIp = getClientIp();
 
   try {
